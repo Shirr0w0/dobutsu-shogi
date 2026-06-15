@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>도부츠쇼기 · 태블릿 수업용</title>
+  <style>
+    :root{
+      --bg:#f7f5ef;
+      --panel:#fffdf8;
+      --line:#6b5f4e;
+      --muted:#7a7063;
+      --p1:#d94b3d;
+      --p2:#2e6dd8;
+      --accent:#ffcc57;
+      --select:#ffd166;
+      --move:#89d595;
+      --capture:#ff9b8e;
+      --drop:#ffe08a;
+      --shadow:0 12px 28px rgba(0,0,0,.10);
+      --font-xl:clamp(28px, 3.6vw, 40px);
+      --font-lg:clamp(20px, 2.6vw, 28px);
+      --font-md:clamp(16px, 2vw, 22px);
+      --font-sm:clamp(14px, 1.5vw, 18px);
+      --font-xs:clamp(12px, 1.2vw, 15px);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+      background:linear-gradient(180deg,#faf7f0 0%, #f4efe5 100%);
+      color:#2f2b27;
+    }
+    .app{
+      min-height:100vh;
+      max-width:1280px;
+      margin:0 auto;
+      padding:16px 14px 24px;
+      display:grid;
+      gap:14px;
+    }
+    .header{
+      background:var(--panel);
+      border:2px solid #e7dece;
+      border-radius:24px;
+      padding:18px 18px 14px;
+      box-shadow:var(--shadow);
+      display:grid;
+      gap:10px;
+    }
+    .headTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+    h1{
+      margin:0;
+      font-size:var(--font-xl);
+      line-height:1.15;
+    }
+    .sub{color:var(--muted); font-size:var(--font-sm); line-height:1.55}
+    .headBtns{display:flex;gap:10px;flex-wrap:wrap}
+    .main{
+      display:grid;
+      gap:14px;
+      grid-template-columns: 1.25fr .95fr;
+      align-items:start;
+    }
+    .boardWrap, .side{
+      background:var(--panel);
+      border:2px solid #e7dece;
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .status{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+      align-items:center;
+    }
+    .pill{
+      padding:10px 14px;
+      border-radius:999px;
+      background:#f3eee5;
+      border:1px solid #e4dac9;
+      font-size:var(--font-sm);
+      font-weight:800;
+    }
+    .pill.turn1{background:rgba(217,75,61,.1); color:var(--p1); border-color:rgba(217,75,61,.25)}
+    .pill.turn2{background:rgba(46,109,216,.1); color:var(--p2); border-color:rgba(46,109,216,.25)}
+    .boardArea{display:grid; gap:12px}
+    .hand{
+      border:2px dashed #e0d6c4;
+      border-radius:18px;
+      padding:12px;
+      min-height:96px;
+      background:#fffaf2;
+    }
+    .handTitle{
+      font-size:var(--font-xs);
+      font-weight:900;
+      color:var(--muted);
+      margin-bottom:8px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .handPieces{display:flex; gap:10px; flex-wrap:wrap; min-height:52px}
+    .board{
+      width:min(100%, 620px);
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      background:#d9c7aa;
+      padding:12px;
+      border-radius:24px;
+      border:3px solid #b29366;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.35);
+    }
+    .cell{
+      aspect-ratio:1/1;
+      border-radius:18px;
+      border:2px solid rgba(90,70,40,.18);
+      background:#fdf7ea;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      cursor:pointer;
+      overflow:hidden;
+      user-select:none;
+      min-height:110px;
+    }
+    .cell::after{
+      content:"";
+      position:absolute;
+      inset:6px;
+      border-radius:14px;
+      opacity:0;
+      pointer-events:none;
+    }
+    .cell.move::after{opacity:1; background:rgba(106,198,116,.22)}
+    .cell.capture::after{opacity:1; background:rgba(255,125,95,.25)}
+    .cell.dropTarget::after{opacity:1; background:rgba(255,209,102,.25)}
+    .cell.selected{outline:5px solid var(--select); outline-offset:2px}
+    .piece{
+      width:88%;
+      height:88%;
+      border-radius:18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      text-align:center;
+      padding:6px;
+      font-weight:900;
+      color:#2a2520;
+      background:#fffefb;
+      border:2px solid rgba(0,0,0,.08);
+      box-shadow:0 4px 10px rgba(0,0,0,.08);
+      position:relative;
+      z-index:2;
+    }
+    .piece.p1{box-shadow:0 0 0 3px rgba(217,75,61,.12), 0 4px 10px rgba(0,0,0,.08)}
+    .piece.p2{box-shadow:0 0 0 3px rgba(46,109,216,.12), 0 4px 10px rgba(0,0,0,.08); transform:rotate(180deg)}
+    .piece.sel{outline:5px solid var(--select); outline-offset:2px}
+    .emoji{font-size:clamp(30px, 4vw, 42px); line-height:1}
+    .label{font-size:clamp(13px, 1.6vw, 18px); margin-top:2px}
+    .pieceSmall{width:72px;height:72px;cursor:pointer}
+    .pieceSmall .emoji{font-size:32px}
+    .pieceSmall .label{font-size:14px}
+    .controls{display:grid; gap:12px}
+    .btnRow{display:flex; gap:10px; flex-wrap:wrap}
+    button{
+      border:none;
+      border-radius:16px;
+      padding:16px 18px;
+      font-size:var(--font-md);
+      font-weight:900;
+      cursor:pointer;
+      background:#1f2937;
+      color:white;
+      min-height:58px;
+    }
+    button.secondary{background:#efe7d9;color:#3a332d}
+    button.warn{background:#b93b30}
+    button.primaryAlt{background:#356dca}
+    button:disabled{opacity:.45; cursor:not-allowed}
+    .msg{
+      background:#f8f3e8;
+      border:1px solid #e3d7bf;
+      border-radius:16px;
+      padding:14px 16px;
+      line-height:1.55;
+      min-height:68px;
+      font-size:var(--font-sm);
+      font-weight:700;
+    }
+    .sectionTitle{font-size:var(--font-md);font-weight:900;margin:4px 0 2px}
+    .rules{font-size:var(--font-sm); line-height:1.7; color:#4d463f}
+    .rules ul{margin:8px 0 0 18px; padding:0}
+    .legend{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; font-size:var(--font-xs); color:#5a524a}
+    .legend div{background:#f8f3ea;border-radius:14px;padding:10px 12px;border:1px solid #eadfce;line-height:1.5}
+    .winner{
+      background:linear-gradient(180deg,#fff4cd,#ffe7a5);
+      border:2px solid #f2c14b;
+      color:#6b4b00;
+      font-weight:900;
+    }
+    .moveArrow{
+      position:absolute;
+      z-index:1;
+      font-size:clamp(30px, 3.8vw, 42px);
+      font-weight:900;
+      line-height:1;
+      text-shadow:0 2px 8px rgba(255,255,255,.7);
+      pointer-events:none;
+      opacity:.96;
+      top:50%;left:50%;transform:translate(-50%,-50%);
+      display:flex;align-items:center;justify-content:center;
+      width:68px;height:68px;border-radius:999px;
+      border:3px solid rgba(255,255,255,.95);
+      background:rgba(255,255,255,.75);
+      box-shadow:0 4px 12px rgba(0,0,0,.08);
+    }
+    .moveArrow.move{color:#1d7c3a;background:rgba(233,255,238,.88)}
+    .moveArrow.capture{color:#ca432e;background:rgba(255,239,236,.9)}
+    .moveArrow.drop{color:#ad7b00;background:rgba(255,247,219,.92)}
+    .helpOverlay{
+      position:fixed; inset:0; background:rgba(35,30,23,.58); z-index:1000;
+      display:none; align-items:center; justify-content:center; padding:14px;
+    }
+    .helpOverlay.open{display:flex}
+    .helpPanel{
+      width:min(1100px, 100%);
+      max-height:92vh;
+      overflow:auto;
+      background:#fffdf8;
+      border:2px solid #e7dece;
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      padding:20px;
+      display:grid; gap:18px;
+    }
+    .helpHead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+    .helpGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .ruleCard{background:#fbf7ee;border:1px solid #eadfce;border-radius:18px;padding:14px}
+    .ruleCard h3{margin:0 0 8px;font-size:var(--font-md)}
+    .ruleCard p, .ruleCard li{font-size:var(--font-sm);line-height:1.6;color:#4d463f}
+    .ruleCard ul{margin:8px 0 0 18px;padding:0}
+    .pieceDemoWrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+    .pieceDemo{background:#fff;border:1px solid #eadfce;border-radius:16px;padding:10px;display:grid;gap:6px;justify-items:center;text-align:center}
+    .pieceDemo .icon{font-size:40px}
+    .pieceDemo .name{font-size:var(--font-sm);font-weight:900}
+    .miniBoard{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px;justify-content:center;margin-top:4px}
+    .miniCell{background:#f7f3e8;border:1px solid #d7cdbd;border-radius:10px;position:relative}
+    .miniCenter{background:#fff8de;border:2px solid #f0c95b}
+    .miniArrow{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#2f6ccf}
+    .miniArrow.allowed{color:#138042}
+    .miniArrow.blocked{color:#c7b9a0;opacity:.45}
+    .miniLegend{font-size:var(--font-xs);color:#6f6355;text-align:center}
+    @media (max-width: 960px){
+      .main{grid-template-columns:1fr}
+      .board{width:min(100%, 680px)}
+      .helpGrid{grid-template-columns:1fr}
+      .pieceDemoWrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media (max-width: 560px){
+      .app{padding:10px 10px 20px}
+      .boardWrap,.side,.header{padding:12px}
+      .board{gap:8px;padding:10px}
+      .cell{min-height:96px}
+      .pieceSmall{width:64px;height:64px}
+      .btnRow button{flex:1 1 42%}
+      .pieceDemoWrap{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="headTop">
+        <div>
+          <h1>도부츠쇼기</h1>
+          <div class="sub">태블릿 수업용 2인 대전 버전 · <b>말 선택 → 화살표가 뜬 칸 터치</b> 방식으로 진행합니다.</div>
+        </div>
+        <div class="headBtns">
+          <button id="helpBtn" class="primaryAlt">규칙 설명 보기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="boardWrap">
+        <div class="status">
+          <div id="turnPill" class="pill"></div>
+          <div id="moveCount" class="pill"></div>
+          <div id="winnerPill" class="pill" style="display:none"></div>
+        </div>
+
+        <div class="boardArea">
+          <div class="hand">
+            <div class="handTitle"><span>후공(파랑) 손패</span><span id="p2HandCount"></span></div>
+            <div id="p2Hand" class="handPieces"></div>
+          </div>
+
+          <div id="board" class="board"></div>
+
+          <div class="hand">
+            <div class="handTitle"><span>선공(빨강) 손패</span><span id="p1HandCount"></span></div>
+            <div id="p1Hand" class="handPieces"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="controls">
+          <div class="msg" id="messageBox">선공(빨강) 차례입니다. 보드의 말을 터치하면 갈 수 있는 칸에 큰 화살표가 나타납니다.</div>
+          <div class="btnRow">
+            <button id="resetBtn" class="secondary">처음부터</button>
+            <button id="undoBtn" class="secondary">한 수 무르기</button>
+            <button id="cancelBtn" class="secondary">선택 취소</button>
+          </div>
+        </div>
+
+        <div class="sectionTitle">빠른 규칙 요약</div>
+        <div class="rules">
+          <ul>
+            <li><b>사자</b>를 잡으면 즉시 승리합니다.</li>
+            <li>또는 내 <b>사자</b>를 상대의 맨 끝줄까지 보냈고, 다음 턴에 바로 잡히지 않으면 승리합니다. (트라이)</li>
+            <li>잡은 말은 내 손패로 들어오며, 내 차례에 빈칸에 다시 내려놓을 수 있습니다.</li>
+            <li><b>병아리</b>는 상대의 맨 끝줄에 들어가면 <b>닭</b>으로 자동 승급합니다.</li>
+          </ul>
+        </div>
+
+        <div class="sectionTitle">말 움직임 한눈에 보기</div>
+        <div class="legend">
+          <div>🦁 <b>사자</b><br>앞뒤좌우 + 대각선 한 칸</div>
+          <div>🦒 <b>기린</b><br>앞뒤좌우 한 칸</div>
+          <div>🐘 <b>코끼리</b><br>대각선 한 칸</div>
+          <div>🐤 <b>병아리</b><br>앞으로 한 칸</div>
+          <div>🐔 <b>닭</b><br>앞/옆/뒤 + 앞대각선</div>
+          <div>손패의 병아리는 맨 끝줄에는 내려놓을 수 없습니다.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="helpOverlay" class="helpOverlay open" aria-hidden="false">
+    <div class="helpPanel">
+      <div class="helpHead">
+        <div>
+          <h2 style="margin:0 0 6px; font-size:var(--font-xl)">도부츠쇼기 수업용 규칙 설명</h2>
+          <div class="sub">수업 시작 전에 한 번 보여주고, 필요할 때 다시 열어 사용할 수 있습니다.</div>
+        </div>
+        <div class="btnRow">
+          <button id="closeHelpBtn">게임 시작하기</button>
+        </div>
+      </div>
+
+      <div class="helpGrid">
+        <div class="ruleCard">
+          <h3>1. 게임 목표</h3>
+          <ul>
+            <li>상대의 <b>사자</b>를 잡으면 바로 승리합니다.</li>
+            <li>내 사자를 상대의 끝줄까지 보낸 뒤, 다음 차례에 바로 잡히지 않으면 <b>트라이 승리</b>입니다.</li>
+            <li>잡은 말은 내 손패가 되어, 내 차례에 보드에 다시 내려놓을 수 있습니다.</li>
+          </ul>
+        </div>
+        <div class="ruleCard">
+          <h3>2. 게임 방법</h3>
+          <ul>
+            <li>움직일 말을 터치합니다.</li>
+            <li>갈 수 있는 칸에는 <b>큰 화살표</b>가 나타납니다.</li>
+            <li><b>초록 화살표</b>는 이동, <b>빨간 화살표</b>는 잡기, <b>노란 화살표</b>는 손패 내려놓기입니다.</li>
+            <li>화살표가 있는 칸을 터치하면 그 수가 실행됩니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ruleCard">
+        <h3>3. 말 움직임 그림</h3>
+        <div class="pieceDemoWrap">
+          <div class="pieceDemo">
+            <div class="icon">🦁</div>
+            <div class="name">사자</div>
+            <div class="miniBoard">
+              <div class="miniCell"><div class="miniArrow allowed">↖</div></div>
+              <div class="miniCell"><div class="miniArrow allowed">↑</div></div>
+              <div class="miniCell"><div class="miniArrow allowed">↗</div></div>
+              <div class="miniCell"><div class="miniArrow allowed">←</div></div>
+              <div class="miniCell miniCenter"></div>
+              <div class="miniCell"><div class="miniArrow allowed">→</div></div>
+              <div class="miniCell"><div class="miniArrow allowed">↙</div></div>
+              <div class="miniCell"><div class="miniArrow allowed">↓</div></div>
+              <div class="miniCell"><div class="miniArrow allowed">↘</div></div>
+            </div>
+            <div class="miniLegend">모든 방향 한 칸</div>
+          </div>
+
+          <div class="pieceDemo">
+            <div class="icon">🦒</div>
+            <div class="name">기린</div>
+            <div class="miniBoard">
+              <div class="miniCell"></div>
+              <div class="miniCell"><div class="miniArrow allowed">↑</div></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"><div class="miniArrow allowed">←</div></div>
+              <div class="miniCell miniCenter"></div>
+              <div class="miniCell"><div class="miniArrow allowed">→</div></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"><div class="miniArrow allowed">↓</div></div>
+              <div class="miniCell"></div>
+            </div>
+            <div class="miniLegend">앞뒤좌우 한 칸</div>
+          </div>
+
+          <div class="pieceDemo">
+            <div class="icon">🐘</div>
+            <div class="name">코끼리</div>
+            <div class="miniBoard">
+              <div class="miniCell"><div class="miniArrow allowed">↖</div></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"><div class="miniArrow allowed">↗</div></div>
+              <div class="miniCell"></div>
+              <div class="miniCell miniCenter"></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"><div class="miniArrow allowed">↙</div></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"><div class="miniArrow allowed">↘</div></div>
+            </div>
+            <div class="miniLegend">대각선 한 칸</div>
+          </div>
+
+          <div class="pieceDemo">
+            <div class="icon">🐤</div>
+            <div class="name">병아리</div>
+            <div class="miniBoard">
+              <div class="miniCell"></div>
+              <div class="miniCell"><div class="miniArrow allowed">↑</div></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"></div>
+              <div class="miniCell miniCenter"></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"></div>
+            </div>
+            <div class="miniLegend">앞으로 한 칸</div>
+          </div>
+
+          <div class="pieceDemo">
+            <div class="icon">🐔</div>
+            <div class="name">닭</div>
+            <div class="miniBoard">
+              <div class="miniCell"><div class="miniArrow allowed">↖</div></div>
+              <div class="miniCell"><div class="miniArrow allowed">↑</div></div>
+              <div class="miniCell"><div class="miniArrow allowed">↗</div></div>
+              <div class="miniCell"><div class="miniArrow allowed">←</div></div>
+              <div class="miniCell miniCenter"></div>
+              <div class="miniCell"><div class="miniArrow allowed">→</div></div>
+              <div class="miniCell"></div>
+              <div class="miniCell"><div class="miniArrow allowed">↓</div></div>
+              <div class="miniCell"></div>
+            </div>
+            <div class="miniLegend">앞/옆/뒤 + 앞대각선</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="helpGrid">
+        <div class="ruleCard">
+          <h3>4. 손패 내려놓기</h3>
+          <ul>
+            <li>잡은 말은 내 손패가 됩니다.</li>
+            <li>내 차례에 손패의 말을 빈칸에 내려놓을 수 있습니다.</li>
+            <li>손패에서 말을 선택하면 보드에 <b>노란 화살표</b>가 뜹니다.</li>
+            <li>병아리는 맨 끝줄에는 내려놓을 수 없습니다.</li>
+          </ul>
+        </div>
+        <div class="ruleCard">
+          <h3>5. 수업용 진행 팁</h3>
+          <ul>
+            <li>먼저 사자를 지키는 수인지 확인해 보기</li>
+            <li>잡을 수 있어도 잡은 뒤 위험해지지 않는지 보기</li>
+            <li>손패는 “바로 공격”보다 “길 막기/사자 지키기”에도 쓸 수 있음</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PIECES = {
+      lion: { label:'사자', emoji:'🦁' },
+      giraffe: { label:'기린', emoji:'🦒' },
+      elephant: { label:'코끼리', emoji:'🐘' },
+      chick: { label:'병아리', emoji:'🐤' },
+      hen: { label:'닭', emoji:'🐔' },
+    };
+
+    const boardEl = document.getElementById('board');
+    const p1HandEl = document.getElementById('p1Hand');
+    const p2HandEl = document.getElementById('p2Hand');
+    const messageBox = document.getElementById('messageBox');
+    const turnPill = document.getElementById('turnPill');
+    const moveCountEl = document.getElementById('moveCount');
+    const winnerPill = document.getElementById('winnerPill');
+    const p1HandCount = document.getElementById('p1HandCount');
+    const p2HandCount = document.getElementById('p2HandCount');
+    const resetBtn = document.getElementById('resetBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const helpBtn = document.getElementById('helpBtn');
+    const closeHelpBtn = document.getElementById('closeHelpBtn');
+    const helpOverlay = document.getElementById('helpOverlay');
+
+    const START_BOARD = [
+      [piece('giraffe',2), piece('lion',2), piece('elephant',2)],
+      [null, piece('chick',2), null],
+      [null, piece('chick',1), null],
+      [piece('elephant',1), piece('lion',1), piece('giraffe',1)],
+    ];
+
+    let state;
+    let history = [];
+
+    function piece(type, owner){ return { type, owner }; }
+    function cloneState(s){ return JSON.parse(JSON.stringify(s)); }
+    function playerName(n){ return n===1 ? '선공(빨강)' : '후공(파랑)'; }
+    function inBounds(r,c){ return r>=0 && r<4 && c>=0 && c<3; }
+
+    function newGameState(){
+      return {
+        board: cloneState({board:START_BOARD}).board,
+        hands: {1: [], 2: []},
+        turn: 1,
+        selected: null,
+        legalMoves: [],
+        winner: null,
+        moveCount: 0,
+        message: '선공(빨강) 차례입니다. 보드의 말을 터치하면 갈 수 있는 칸에 큰 화살표가 나타납니다.'
+      };
+    }
+
+    function init(){
+      state = newGameState();
+      history = [];
+      render();
+    }
+
+    function movementVectors(type, owner){
+      const f = owner === 1 ? -1 : 1;
+      switch(type){
+        case 'lion': return [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+        case 'giraffe': return [[-1,0],[1,0],[0,-1],[0,1]];
+        case 'elephant': return [[-1,-1],[-1,1],[1,-1],[1,1]];
+        case 'chick': return [[f,0]];
+        case 'hen': return [[f,0],[0,-1],[0,1],[-f,0],[f,-1],[f,1]];
+        default: return [];
+      }
+    }
+
+    function legalMovesFrom(board, r, c){
+      const p = board[r][c];
+      if(!p) return [];
+      const moves = [];
+      for(const [dr,dc] of movementVectors(p.type, p.owner)){
+        const nr = r + dr, nc = c + dc;
+        if(!inBounds(nr,nc)) continue;
+        const target = board[nr][nc];
+        if(!target || target.owner !== p.owner){
+          moves.push({r:nr,c:nc,capture: !!target, dr, dc, drop:false});
+        }
+      }
+      return moves;
+    }
+
+    function legalDrops(owner, type){
+      const res = [];
+      for(let r=0;r<4;r++){
+        for(let c=0;c<3;c++){
+          if(state.board[r][c]) continue;
+          if(type === 'chick'){
+            if((owner===1 && r===0) || (owner===2 && r===3)) continue;
+          }
+          res.push({r,c,drop:true, dr:null, dc:null});
+        }
+      }
+      return res;
+    }
+
+    function directionArrow(move, owner){
+      if(move.drop) return '＋';
+      const dr = move.dr, dc = move.dc;
+      const map = {
+        '-1,-1':'↖', '-1,0':'↑', '-1,1':'↗',
+        '0,-1':'←', '0,1':'→',
+        '1,-1':'↙', '1,0':'↓', '1,1':'↘'
+      };
+      return map[`${dr},${dc}`] || '•';
+    }
+
+    function onBoardClick(r,c){
+      if(state.winner) return;
+      const clickedPiece = state.board[r][c];
+      const sel = state.selected;
+
+      if(sel && state.legalMoves.some(m => m.r===r && m.c===c)){
+        makeMoveTo(r,c);
+        return;
+      }
+
+      if(clickedPiece && clickedPiece.owner === state.turn){
+        state.selected = {kind:'board', r, c};
+        state.legalMoves = legalMovesFrom(state.board, r, c);
+        state.message = `${playerName(state.turn)}의 ${PIECES[clickedPiece.type].label}를 선택했습니다. 화살표가 있는 칸으로 이동하세요.`;
+        render();
+        return;
+      }
+
+      if(sel){
+        state.selected = null;
+        state.legalMoves = [];
+        state.message = `${playerName(state.turn)} 차례입니다. 이동할 말을 다시 고르세요.`;
+        render();
+      }
+    }
+
+    function onHandClick(owner, index){
+      if(state.winner || owner !== state.turn) return;
+      const type = state.hands[owner][index];
+      state.selected = {kind:'hand', owner, index, type};
+      state.legalMoves = legalDrops(owner, type);
+      state.message = `${playerName(owner)}의 손패 ${PIECES[type].label}를 선택했습니다. 노란 화살표가 있는 칸에 내려놓으세요.`;
+      render();
+    }
+
+    function normalizeCapturedType(type){ return type === 'hen' ? 'chick' : type; }
+
+    function maybePromote(pieceObj, toRow){
+      if(pieceObj.type !== 'chick') return pieceObj;
+      if((pieceObj.owner === 1 && toRow === 0) || (pieceObj.owner === 2 && toRow === 3)){
+        return { ...pieceObj, type:'hen' };
+      }
+      return pieceObj;
+    }
+
+    function saveHistory(){
+      history.push(cloneState(state));
+      if(history.length > 80) history.shift();
+    }
+
+    function makeMoveTo(r,c){
+      saveHistory();
+      const sel = state.selected;
+      if(sel.kind === 'board'){
+        const p = state.board[sel.r][sel.c];
+        const target = state.board[r][c];
+        if(target){
+          if(target.type === 'lion') state.winner = state.turn;
+          state.hands[state.turn].push(normalizeCapturedType(target.type));
+        }
+        state.board[sel.r][sel.c] = null;
+        state.board[r][c] = maybePromote({...p}, r);
+      } else if(sel.kind === 'hand'){
+        const arr = state.hands[state.turn];
+        arr.splice(sel.index,1);
+        state.board[r][c] = piece(sel.type, state.turn);
+      }
+
+      state.moveCount += 1;
+      finalizeTurn();
+    }
+
+    function finalizeTurn(){
+      const justMoved = state.turn;
+      state.selected = null;
+      state.legalMoves = [];
+
+      if(!state.winner && lionTryWin(justMoved)){
+        state.winner = justMoved;
+        state.message = `${playerName(justMoved)}의 사자가 끝줄에 도착했고 바로 잡히지 않아 승리했습니다!`;
+        render();
+        return;
+      }
+
+      state.turn = state.turn === 1 ? 2 : 1;
+      if(!state.winner && noLegalAction(state.turn)){
+        state.winner = justMoved;
+        state.message = `${playerName(state.turn)}이(가) 더 이상 움직일 수 없어 ${playerName(justMoved)} 승리!`;
+        render();
+        return;
+      }
+
+      if(!state.winner){
+        state.message = `${playerName(state.turn)} 차례입니다. 말을 고르고 이동하세요.`;
+      }
+      render();
+    }
+
+    function findLion(owner){
+      for(let r=0;r<4;r++) for(let c=0;c<3;c++){
+        const p = state.board[r][c];
+        if(p && p.owner===owner && p.type==='lion') return {r,c};
+      }
+      return null;
+    }
+
+    function cellAttackedBy(owner, tr, tc){
+      for(let r=0;r<4;r++){
+        for(let c=0;c<3;c++){
+          const p = state.board[r][c];
+          if(!p || p.owner !== owner) continue;
+          const moves = legalMovesFrom(state.board, r, c);
+          if(moves.some(m => m.r===tr && m.c===tc)) return true;
+        }
+      }
+      return false;
+    }
+
+    function lionTryWin(owner){
+      const lionPos = findLion(owner);
+      if(!lionPos) return false;
+      if((owner===1 && lionPos.r !== 0) || (owner===2 && lionPos.r !== 3)) return false;
+      const opponent = owner===1 ? 2 : 1;
+      return !cellAttackedBy(opponent, lionPos.r, lionPos.c);
+    }
+
+    function noLegalAction(owner){
+      for(let r=0;r<4;r++) for(let c=0;c<3;c++){
+        const p = state.board[r][c];
+        if(p && p.owner===owner && legalMovesFrom(state.board, r, c).length) return false;
+      }
+      for(const t of state.hands[owner]){
+        if(legalDrops(owner, t).length) return false;
+      }
+      return true;
+    }
+
+    function renderBoard(){
+      boardEl.innerHTML = '';
+      for(let r=0;r<4;r++){
+        for(let c=0;c<3;c++){
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          const isSelBoard = state.selected && state.selected.kind==='board' && state.selected.r===r && state.selected.c===c;
+          if(isSelBoard) cell.classList.add('selected');
+          const legal = state.legalMoves.find(m => m.r===r && m.c===c);
+          if(legal){
+            cell.classList.add(legal.capture ? 'capture' : (legal.drop ? 'dropTarget' : 'move'));
+          }
+          cell.addEventListener('click', ()=>onBoardClick(r,c));
+
+          if(legal){
+            const arrow = document.createElement('div');
+            arrow.className = 'moveArrow ' + (legal.capture ? 'capture' : (legal.drop ? 'drop' : 'move'));
+            arrow.textContent = directionArrow(legal, state.turn);
+            cell.appendChild(arrow);
+          }
+
+          const p = state.board[r][c];
+          if(p){
+            const pieceEl = document.createElement('div');
+            pieceEl.className = `piece p${p.owner}`;
+            if(isSelBoard) pieceEl.classList.add('sel');
+            pieceEl.innerHTML = `<div class="emoji">${PIECES[p.type].emoji}</div><div class="label">${PIECES[p.type].label}</div>`;
+            cell.appendChild(pieceEl);
+          }
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderHands(){
+      p1HandEl.innerHTML = '';
+      p2HandEl.innerHTML = '';
+      renderHandFor(1, p1HandEl);
+      renderHandFor(2, p2HandEl);
+      p1HandCount.textContent = `${state.hands[1].length}개`;
+      p2HandCount.textContent = `${state.hands[2].length}개`;
+    }
+
+    function renderHandFor(owner, el){
+      const hand = state.hands[owner];
+      if(hand.length === 0){
+        const none = document.createElement('div');
+        none.style.color = '#9b907f';
+        none.style.fontSize = 'var(--font-xs)';
+        none.textContent = '없음';
+        el.appendChild(none);
+        return;
+      }
+      hand.forEach((type, idx) => {
+        const pieceEl = document.createElement('div');
+        pieceEl.className = `piece pieceSmall p${owner}`;
+        if(state.selected && state.selected.kind==='hand' && state.selected.owner===owner && state.selected.index===idx){
+          pieceEl.classList.add('sel');
+        }
+        pieceEl.innerHTML = `<div class="emoji">${PIECES[type].emoji}</div><div class="label">${PIECES[type].label}</div>`;
+        pieceEl.addEventListener('click', ()=>onHandClick(owner, idx));
+        el.appendChild(pieceEl);
+      });
+    }
+
+    function renderStatus(){
+      turnPill.className = 'pill ' + (state.turn===1 ? 'turn1' : 'turn2');
+      turnPill.textContent = state.winner ? '게임 종료' : `${playerName(state.turn)} 차례`;
+      moveCountEl.textContent = `진행 수: ${state.moveCount}`;
+      messageBox.textContent = state.message;
+      if(state.winner){
+        winnerPill.style.display = '';
+        winnerPill.className = 'pill winner';
+        winnerPill.textContent = `${playerName(state.winner)} 승리`;
+      } else {
+        winnerPill.style.display = 'none';
+      }
+      undoBtn.disabled = history.length === 0;
+    }
+
+    function render(){
+      renderBoard();
+      renderHands();
+      renderStatus();
+    }
+
+    resetBtn.addEventListener('click', ()=>{
+      if(confirm('처음부터 다시 시작할까요?')) init();
+    });
+
+    cancelBtn.addEventListener('click', ()=>{
+      state.selected = null;
+      state.legalMoves = [];
+      if(!state.winner) state.message = `${playerName(state.turn)} 차례입니다. 다시 선택하세요.`;
+      render();
+    });
+
+    undoBtn.addEventListener('click', ()=>{
+      if(!history.length) return;
+      state = history.pop();
+      state.message = '이전 상태로 되돌렸습니다.';
+      render();
+    });
+
+    helpBtn.addEventListener('click', ()=>{
+      helpOverlay.classList.add('open');
+      helpOverlay.setAttribute('aria-hidden','false');
+    });
+    closeHelpBtn.addEventListener('click', ()=>{
+      helpOverlay.classList.remove('open');
+      helpOverlay.setAttribute('aria-hidden','true');
+    });
+    helpOverlay.addEventListener('click', (e)=>{
+      if(e.target === helpOverlay){
+        helpOverlay.classList.remove('open');
+        helpOverlay.setAttribute('aria-hidden','true');
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
